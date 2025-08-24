@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Altamira Stereo - RubenS Dj</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(to right, #000428, #004e92);
+            color: white;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .container {
+            text-align: center;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            max-width: 90%;
+            width: 400px;
+        }
+        h1 {
+            margin-top: 0;
+            font-size: 2.5rem;
+            color: #1e90ff;
+        }
+        .logo {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background-color: #1e90ff;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+        }
+        .controls {
+            margin: 1.5rem 0;
+        }
+        button {
+            background-color: #1e90ff;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #0077e6;
+        }
+        input[type="range"] {
+            width: 100%;
+            margin: 10px 0;
+        }
+        .config-panel {
+            margin-top: 20px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            display: none;
+        }
+        input[type="text"] {
+            padding: 8px;
+            width: calc(100% - 20px);
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border: none;
+        }
+        .status {
+            margin-top: 10px;
+            font-style: italic;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            AS
+        </div>
+        <h1>Altamira Stereo</h1>
+        <p>Transmitiendo por RubenS Dj</p>
+        
+        <div class="controls">
+            <button id="playBtn">Reproducir</button>
+            <button id="pauseBtn">Pausar</button>
+            <button id="configBtn">Configurar URL</button>
+        </div>
+        
+        <div class="volume-control">
+            <label for="volume">Volumen:</label>
+            <input type="range" id="volume" min="0" max="1" step="0.1" value="0.5">
+        </div>
+        
+        <div class="config-panel" id="configPanel">
+            <input type="text" id="streamUrl" placeholder="URL del stream de radio">
+            <button id="saveUrlBtn">Guardar URL</button>
+        </div>
+        
+        <div class="status" id="status">Estado: Detenido</div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const audio = new Audio();
+            const playBtn = document.getElementById('playBtn');
+            const pauseBtn = document.getElementById('pauseBtn');
+            const configBtn = document.getElementById('configBtn');
+            const volumeControl = document.getElementById('volume');
+            const configPanel = document.getElementById('configPanel');
+            const streamUrlInput = document.getElementById('streamUrl');
+            const saveUrlBtn = document.getElementById('saveUrlBtn');
+            const statusLabel = document.getElementById('status');
+            
+            // Cargar la URL del stream desde localStorage
+            let streamUrl = localStorage.getItem('streamUrl');
+            if (!streamUrl) {
+                // Si no hay URL guardada, usar una por defecto (puede ser una de ejemplo)
+                streamUrl = 'https://stream.zeno.fm/example'; // URL de ejemplo, debe ser reemplazada
+                localStorage.setItem('streamUrl', streamUrl);
+            }
+            audio.src = streamUrl;
+            streamUrlInput.value = streamUrl;
+            
+            // Configurar el volumen inicial
+            audio.volume = volumeControl.value;
+            
+            playBtn.addEventListener('click', function() {
+                audio.play();
+                statusLabel.textContent = 'Estado: Reproduciendo';
+            });
+            
+            pauseBtn.addEventListener('click', function() {
+                audio.pause();
+                statusLabel.textContent = 'Estado: Pausado';
+            });
+            
+            volumeControl.addEventListener('input', function() {
+                audio.volume = volumeControl.value;
+            });
+            
+            configBtn.addEventListener('click', function() {
+                if (configPanel.style.display === 'block') {
+                    configPanel.style.display = 'none';
+                } else {
+                    configPanel.style.display = 'block';
+                }
+            });
+            
+            saveUrlBtn.addEventListener('click', function() {
+                const newUrl = streamUrlInput.value;
+                if (newUrl) {
+                    localStorage.setItem('streamUrl', newUrl);
+                    audio.src = newUrl;
+                    statusLabel.textContent = 'URL guardada. Presiona Reproducir.';
+                    configPanel.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
